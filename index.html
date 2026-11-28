@@ -210,6 +210,8 @@ a.ex{display:block;width:88%;border-radius:14px;padding:12px 6px;font-size:21px;
 a.ex:hover{transform:translateY(-2px)}
 .card.y a.ex{background:#C9971E}.card.bl a.ex{background:var(--bl)}
 .col2 a.ex{font-size:25px;padding:16px 6px}
+button.songbtn{margin-top:30px;font:400 34px var(--jua);color:#fff;background:var(--o);border:0;border-radius:999px;padding:14px 38px;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+button.songbtn:hover{transform:translateY(-2px)}
 a.linkchip{display:block;text-decoration:none;color:#fff;background:var(--g);padding:16px 10px;transition:transform .15s}
 a.linkchip:hover{transform:translateY(-2px)}
 a.linkchip small{display:block;font:700 15px var(--pre);opacity:.9;margin-top:4px}
@@ -246,9 +248,11 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
     <div>
       <h2 class="a big" style="font-size:84px;--d:.35s">꿈꾸던 어른이<br><span class="hl">되었나요?</span></h2>
       <p class="f jua" style="font-size:40px;color:var(--o);margin-top:26px">♪ AI가 만든 노래</p>
+      <button class="songbtn a" id="songBtn" style="--d:.6s" type="button">▶ 노래 듣기</button>
+      <audio id="songMedia" src="assets/song.mp3" preload="auto"></audio>
     </div>
   </div>
-  <div class="notes">노래를 들려준 뒤, AI가 만든 노래라는 걸 밝혀요. (음원이 생기면 클릭 재생으로 넣을 예정)</div>
+  <div class="notes">노래를 들려준 뒤, AI가 만든 노래라는 걸 밝혀요. (▶ 노래 듣기 버튼을 누르면 재생, 한 번 더 누르면 멈춤. 다른 슬라이드로 가면 자동으로 멈춰요.)</div>
 </section>
 
 <!-- 3 AI around us -->
@@ -277,7 +281,8 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
   <div class="pad">
     <h2 class="a mid" style="font-size:72px">필수는 아니지만,<br><span class="hl">쓸모 있는 스킬</span></h2>
     <div class="row" style="margin-top:60px;gap:80px;padding-left:120px">
-      <div class="f pop row" style="align-items:center;gap:20px"><img class="ic" src="assets/ic-class.png" alt=""><span class="jua" style="font-size:60px">교실</span></div>
+      <div class="f pop row" style="align-items:center;gap:20px"><img class="ic" src="assets/ic-class.png" alt=""><span class="jua" style="font-size:60px">수업</span></div>
+      <div class="f pop row" style="align-items:center;gap:20px"><img class="ic" src="assets/ic-collect.png" alt=""><span class="jua" style="font-size:60px">학급</span></div>
       <div class="f pop row" style="align-items:center;gap:20px"><img class="ic" src="assets/ic-work.png" alt=""><span class="jua" style="font-size:60px">업무</span></div>
     </div>
   </div>
@@ -313,9 +318,9 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
 </section>
 
 <!-- 8 first 30 min -->
-<section class="slide" data-title="1차시 30분">
+<section class="slide" data-title="01 바이브 코딩의 이해 흐름">
   <div class="pad">
-    <h2 class="t a" style="font-size:52px">1차시 30분: 바이브 코딩의 이해</h2>
+    <h2 class="t a" style="font-size:52px">01 바이브 코딩의 이해 흐름</h2>
     <span class="pill ghost a" style="--d:.15s;margin-top:14px">15:30 – 16:00</span>
     <div class="row" style="margin-top:34px;gap:26px">
       <div class="card g f" style="flex:1;height:360px"><div class="row" style="align-items:center;justify-content:space-between"><span class="dot">01</span><span class="jua" style="font-size:30px">10분</span></div><h3 style="font-size:32px;margin-top:26px">바이브 코딩의 기초</h3><p class="small" style="margin-top:6px">15:30 – 15:40</p><p style="font-size:19px;margin-top:22px;line-height:1.6">웹사이트를 만드는 네 가지<br>프롬프트 뜯어보기</p></div>
@@ -385,7 +390,10 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
 <!-- 13 prompt 1 -->
 <section class="slide" data-title="프롬프트 뜯어보기 1">
   <div class="pad" style="padding-top:44px">
-    <h2 class="t a" style="font-size:48px">프롬프트 뜯어보기 1: <span class="hl g">뼈대</span></h2>
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 class="t a" style="font-size:48px">프롬프트 뜯어보기 1: <span class="hl g">뼈대</span></h2>
+      <a class="ex a" href="examples/history-quiz.html" target="_blank" rel="noopener" style="--d:.4s;width:auto;padding:12px 24px">완성된 퀴즈 열기 ↗</a>
+    </div>
     <p class="lead a" style="--d:.15s;font-size:21px">한국사 인물 퀴즈 프롬프트예요. 색깔 칸 네 개를 이어 붙이면 그대로 퀴즈 앱이 나와요.</p>
     <div class="card g a" style="--d:.3s;margin-top:18px">
       <span class="pill" style="font-size:18px">뼈대 · HTML · 무엇이 보이나</span>
@@ -453,7 +461,7 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
         <span class="pill a" style="--d:.2s">교과 게임</span>
         <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px;gap:16px">
           <a class="card g f chipcard linkchip" href="examples/escape-room.html" target="_blank" rel="noopener">방탈출 게임 ↗<small>조선의 서재를 탈출하라!</small></a><div class="card g f chipcard">역사 문명 게임</div>
-          <a class="card g f chipcard linkchip" href="examples/sentence-bridge.html" target="_blank" rel="noopener">문장 블록 다리 ↗<small>영어 · 문장 성분 덩어리로 다리 놓기</small></a><div class="card g f chipcard">형성평가 퀴즈</div>
+          <a class="card g f chipcard linkchip" href="examples/sentence-bridge.html" target="_blank" rel="noopener">문장 블록 다리 ↗<small>영어 · 문장 성분 덩어리로 다리 놓기</small></a><a class="card g f chipcard linkchip" href="examples/speed-quiz.html" target="_blank" rel="noopener">형성평가 퀴즈 ↗<small>시간제한 · 콤보 스피드 퀴즈</small></a>
         </div>
       </div>
       <div style="flex:1">
@@ -1271,6 +1279,7 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
       f.classList.add('on');
     });
     s.querySelectorAll('iframe[data-src]').forEach(f => { if (!f.src) f.src = f.dataset.src; });
+    document.querySelectorAll('.slide:not(.cur) video, .slide:not(.cur) audio').forEach(m => m.pause());
     i = n;
     bar.style.width = ((n + 1) / slides.length * 100) + '%';
     hud.textContent = `${n + 1} / ${slides.length}`;
@@ -1279,6 +1288,10 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
     if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', '#' + (n + 1));
     document.getElementById('padbadge').classList.toggle('hide', n === 0 || !!s.querySelector('.shortlink'));
   }
+  const song = document.getElementById('songMedia'), songBtn = document.getElementById('songBtn');
+  songBtn.onclick = () => song.paused ? song.play() : song.pause();
+  song.onplay = () => songBtn.textContent = '⏸ 멈추기';
+  song.onpause = song.onended = () => songBtn.textContent = '▶ 노래 듣기';
   document.getElementById('pv').onclick = () => prev();
   document.getElementById('nx').onclick = () => next();
   deck.addEventListener('contextmenu', e => { e.preventDefault(); prev(); });
@@ -1303,7 +1316,7 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
       navigator.clipboard.writeText(txt).then(() => { btn.textContent = '복사됨!'; btn.classList.add('done'); setTimeout(() => { btn.textContent = '복사'; btn.classList.remove('done'); }, 1600); });
       return;
     }
-    if (e.target.closest('a, iframe, .frame, .copybox')) return;
+    if (e.target.closest('a, iframe, .frame, .copybox, .songbtn')) return;
     next();
   });
   let tx = null;

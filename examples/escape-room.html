@@ -196,7 +196,7 @@
   <section id="intro" class="paper">
     <h1>조선의 서재를 탈출하라!</h1>
     <p class="story">눈을 떠 보니 불 꺼진 조선 시대 서재.<br>문에는 <b>숫자 세 자리 자물쇠</b>가 걸려 있다.<br>방 안의 물건을 살펴 단서를 모으고 탈출하자!<br><small>역사를 몰라도 괜찮아요. 소지품의 <b>📜 연표 쪽지</b>가 도와줄 거예요.</small></p>
-    <div class="who"><input id="sid" placeholder="학번" inputmode="numeric" autocomplete="off"><input id="sname" placeholder="이름" autocomplete="off"></div>
+    <div class="who"><input id="sid" placeholder="모둠 번호" inputmode="numeric" autocomplete="off"><input id="sname" placeholder="닉네임" autocomplete="off"></div>
     <div class="warn" id="whoWarn"></div>
     <button class="btn" id="startBtn">탈출 시작</button>
   </section>
@@ -308,7 +308,7 @@ const Teacher = (() => {
   const store = l => { try { localStorage.setItem(cfg.key, JSON.stringify(l)); return true; } catch (e) { return false; } };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const when = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
-  const cols = () => ["학번", "이름", ...cfg.columns, "제출 시각"];
+  const cols = () => ["모둠", "닉네임", ...cfg.columns, "제출 시각"];
   const cell = (r, c) => c === "제출 시각" ? when(r.time) : (r[c] ?? "");
   const box = () => document.getElementById("tBox"), $t = id => document.getElementById(id);
   function close() { $t("tModal").classList.add("hidden"); }
@@ -319,8 +319,8 @@ const Teacher = (() => {
     $t("tGo").onclick = go; pw.onkeydown = e => { if (e.key === "Enter") go(); }; $t("tX").onclick = close;
   }
   function table() {
-    const list = load().sort((a, b) => String(a.학번).localeCompare(String(b.학번), "ko", { numeric: true }) || a.time - b.time);
-    const people = new Set(list.map(r => r.학번 + "/" + r.이름)).size, sums = cfg.summary ? cfg.summary(list) : [];
+    const list = load().sort((a, b) => String(a.모둠).localeCompare(String(b.모둠), "ko", { numeric: true }) || a.time - b.time);
+    const people = new Set(list.map(r => r.모둠 + "/" + r.닉네임)).size, sums = cfg.summary ? cfg.summary(list) : [];
     box().innerHTML = `<h2>제출 결과</h2>
       <div class="tsum"><span>제출 ${list.length}건</span><span>학생 ${people}명</span>${sums.map(s => `<span>${esc(s)}</span>`).join("")}</div>
       <button id="tCsv">CSV 내려받기</button><button class="ghost" id="tDel">기록 모두 지우기</button><button class="ghost" id="tX">닫기</button>
@@ -357,8 +357,8 @@ function say(t) { $("narr").innerHTML = t; }
 
 function start() {
   const id = $("sid").value.trim(), name = $("sname").value.trim();
-  if (!id || !name) { $("whoWarn").textContent = "학번과 이름을 적어 주세요."; $("intro").classList.remove("shake"); void $("intro").offsetWidth; $("intro").classList.add("shake"); return; }
-  student = { 학번: id, 이름: name }; audio();
+  if (!id || !name) { $("whoWarn").textContent = "모둠 번호와 닉네임을 적어 주세요."; $("intro").classList.remove("shake"); void $("intro").offsetWidth; $("intro").classList.add("shake"); return; }
+  student = { 모둠: id, 닉네임: name }; audio();
   st = { lit: false, got: { memo: { label: "연표 쪽지" } }, done: {}, wrong: {}, hints: 3, mistakes: 0, used: 0, t0: Date.now(), dial: [0, 0, 0] };
   $("me").textContent = `${id} ${name}`; $("whoWarn").textContent = "";
   $("scene").classList.remove("lit"); ["shelf", "scroll", "chest", "box", "door"].forEach(k => $(k).classList.remove("open", "done"));
@@ -486,7 +486,7 @@ function escape() {
   say("문이 천천히 열리며 밝은 빛이 쏟아진다…");
   setTimeout(() => {
     show("end");
-    $("endStory").innerHTML = `자물쇠 번호 <b>${CODE.join("")}</b>로 문이 열렸다!<br>${student.이름} 학생, 조선의 서재를 탈출했어요.`;
+    $("endStory").innerHTML = `자물쇠 번호 <b>${CODE.join("")}</b>로 문이 열렸다!<br>${student.닉네임}, 조선의 서재를 탈출했어요.`;
     $("endStat").textContent = `⏱ ${fmtTime(st.sec)} · 힌트 ${st.used}번 · 실수 ${st.mistakes}번`;
     $("submitBtn").disabled = false; $("submitBtn").textContent = "제출하기"; $("submitMsg").textContent = "";
   }, 2200);

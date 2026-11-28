@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>누구일까요? 역사 인물 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f6eedb; --paper2: #efe3c6; --ink: #2b2622; --sub: #6f6354;
+    --ju: #d4502f;      /* 주홍 */
+    --cheong: #1f8a7a;  /* 청록 */
+    --meok: #2b2622;    /* 먹색 */
+    --gold: #c9a13b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Gowun Dodum", "Malgun Gothic", sans-serif; color: var(--ink);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,255,255,.55) 0, transparent 35%),
+      radial-gradient(circle at 85% 80%, rgba(180,150,90,.18) 0, transparent 40%),
+      repeating-linear-gradient(17deg, rgba(120,90,40,.035) 0 2px, transparent 2px 7px),
+      repeating-linear-gradient(-63deg, rgba(120,90,40,.03) 0 1px, transparent 1px 9px),
+      var(--paper);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px 16px 60px; overflow-x: hidden;
+  }
+  /* 단청 띠 */
+  .dancheong { position: fixed; left: 0; right: 0; height: 18px; z-index: 1;
+    background: repeating-linear-gradient(90deg, var(--ju) 0 28px, var(--cheong) 28px 56px, var(--gold) 56px 70px, var(--meok) 70px 84px, var(--cheong) 84px 112px); }
+  .dancheong.top { top: 0; } .dancheong.bot { bottom: 0; }
+  .brush { font-family: "Nanum Brush Script", cursive; font-weight: 400; }
+
+  .stage { width: 100%; max-width: 760px; perspective: 1200px; }
+  .card {
+    position: relative; background: #fffaf0; border: 3px solid var(--meok); border-radius: 26px;
+    box-shadow: 0 6px 0 var(--meok), 0 18px 40px rgba(60,40,10,.18);
+    padding: 34px 30px; text-align: center; transform-style: preserve-3d;
+    transition: transform .12s ease-out;
+  }
+  .hidden { display: none !important; }
+
+  h1 { font-size: clamp(54px, 10vw, 86px); margin: 0; line-height: 1; color: var(--meok); }
+  h1 .red { color: var(--ju); }
+  .sub { color: var(--sub); font-size: 21px; margin: 10px 0 26px; }
+  .seal { display: inline-grid; place-items: center; width: 74px; height: 74px; border-radius: 14px; background: var(--ju);
+    color: #fff; font-size: 30px; transform: rotate(-8deg); box-shadow: inset 0 0 0 4px rgba(255,255,255,.35); margin-bottom: 8px; }
+  input#nick {
+    font: inherit; font-size: 24px; width: min(360px, 100%); padding: 14px 18px; border: 3px solid var(--meok);
+    border-radius: 16px; background: var(--paper); text-align: center; outline: none;
+  }
+  input#nick:focus { border-color: var(--cheong); }
+  .warn { color: var(--ju); min-height: 26px; font-size: 18px; margin-top: 8px; }
+  .big {
+    font-family: "Nanum Brush Script", cursive; font-size: 40px; border: 0; cursor: pointer; color: #fff;
+    background: var(--cheong); border-radius: 999px; padding: 8px 48px 12px; margin-top: 8px;
+    box-shadow: 0 6px 0 #135c51; transition: transform .1s;
+  }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 #135c51; }
+  .big.red { background: var(--ju); box-shadow: 0 6px 0 #9a3620; }
+  .note { font-size: 16px; color: var(--sub); margin-top: 18px; }
+
+  /* 문제 화면 */
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 26px; }
+  .top .num { background: var(--meok); color: #fff; border-radius: 999px; padding: 2px 18px; }
+  .top .pts { color: var(--ju); }
+  .timer { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; }
+  .timer .bar { flex: 1; height: 16px; background: var(--paper2); border: 2px solid var(--meok); border-radius: 999px; overflow: hidden; }
+  .timer .fill { height: 100%; background: var(--cheong); transition: width .1s linear, background .3s; }
+  .timer .sec { font-size: 26px; width: 54px; }
+
+  .flip { position: relative; height: 270px; margin: 14px 0 22px; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3,1.4,.5,1); }
+  .flip.on { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 20px; border: 3px solid var(--meok);
+    display: flex; flex-direction: column; justify-content: center; padding: 18px 26px; }
+  .front { background: var(--paper); }
+  .front .q { font-size: 28px; font-weight: 700; margin-bottom: 14px; }
+  .front ul { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 21px; line-height: 1.55; }
+  .front li::before { content: "◆ "; color: var(--ju); }
+  .back { transform: rotateY(180deg); background: linear-gradient(160deg, #fdf4dc, #f3dfb0); }
+  .back .who { font-size: 70px; line-height: 1; color: var(--ju); }
+  .back .exp { font-size: 21px; margin-top: 12px; line-height: 1.5; }
+  .back .mark { position: absolute; right: 18px; bottom: 14px; width: 60px; height: 60px; border-radius: 10px; background: var(--ju);
+    color: #fff; display: grid; place-items: center; font-size: 26px; transform: rotate(10deg); }
+
+  .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .opt {
+    aspect-ratio: 1; border-radius: 50%; cursor: pointer; border: 4px solid #8a6a22; position: relative;
+    background: radial-gradient(circle at 35% 30%, #f7dc8a, #d9ad45 60%, #b88a2a);
+    font-family: "Nanum Brush Script", cursive; font-size: clamp(30px, 5.4vw, 44px); color: var(--meok);
+    box-shadow: 0 5px 0 #7a5a18; transition: transform .15s, filter .2s;
+  }
+  .opt::after { /* 엽전 가운데 네모 구멍 */
+    content: ""; position: absolute; left: 50%; top: 14%; width: 16%; height: 16%; transform: translateX(-50%);
+    background: #fffaf0; border: 3px solid #8a6a22; border-radius: 3px;
+  }
+  .opt span { position: relative; top: 10%; }
+  .opt:hover { transform: translateY(-4px) rotate(-4deg); }
+  .opt.right { background: radial-gradient(circle at 35% 30%, #a6e3d6, var(--cheong)); border-color: #135c51; color: #fff; }
+  .opt.wrong { background: radial-gradient(circle at 35% 30%, #f3a58f, var(--ju)); border-color: #9a3620; color: #fff; }
+  .opt.dim { filter: grayscale(.5) opacity(.6); pointer-events: none; }
+  .opt.right, .opt.wrong { filter: none; }
+  .msg { min-height: 40px; font-size: 32px; margin-top: 14px; }
+  .msg.ok { color: var(--cheong); } .msg.no { color: var(--ju); }
+
+  /* 결과 */
+  .score { font-size: 110px; line-height: 1; color: var(--ju); margin: 10px 0; }
+  .list { text-align: left; margin: 18px auto 24px; max-width: 560px; }
+  .list div { display: flex; gap: 12px; align-items: baseline; padding: 10px 4px; border-bottom: 2px dashed #d8c69c; font-size: 19px; }
+  .list b { font-family: "Nanum Brush Script", cursive; font-size: 32px; min-width: 80px; }
+  .list .o { color: var(--cheong); } .list .x { color: var(--ju); }
+
+  .coin { position: fixed; top: -60px; width: 38px; height: 38px; border-radius: 50%; z-index: 50; pointer-events: none;
+    background: radial-gradient(circle at 35% 30%, #f7dc8a, #c99a32); border: 3px solid #8a6a22; }
+  .coin::after { content: ""; position: absolute; inset: 35%; background: #fffaf0; border: 2px solid #8a6a22; }
+  @keyframes fall { to { transform: translateY(calc(100vh + 120px)) rotate(var(--r)); } }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 20%,60% { translate: -10px 0; } 40%,80% { translate: 10px 0; } }
+
+  footer { margin-top: 24px; font-size: 16px; }
+  footer a { color: var(--sub); }
+  @media (max-width: 560px) {
+    .opts { grid-template-columns: repeat(2, 1fr); max-width: 300px; margin: 0 auto; }
+    .flip { height: 300px; }
+    .card { padding: 26px 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="dancheong top"></div>
+
+<div class="stage">
+  <div class="card" id="card">
+    <!-- 첫 화면 -->
+    <section id="start">
+      <div class="seal brush">史</div>
+      <h1 class="brush">누구일까요?<br><span class="red">역사 인물 퀴즈</span></h1>
+      <p class="sub">힌트 세 줄을 읽고 인물을 맞혀요 · 문제당 20초</p>
+      <input id="nick" maxlength="12" placeholder="닉네임 (실명·학번 X)" autocomplete="off">
+      <div class="warn" id="warn"></div>
+      <button class="big" id="startBtn">시작하기</button>
+    </section>
+
+    <!-- 문제 화면 -->
+    <section id="play" class="hidden">
+      <div class="top brush"><span class="num" id="num">1 / 5</span><span class="pts" id="pts">0점</span></div>
+      <div class="timer"><div class="bar"><div class="fill" id="fill"></div></div><span class="sec brush" id="sec">20</span></div>
+      <div class="flip" id="flip">
+        <div class="face front"><div class="q" id="q"></div><ul id="hints"></ul></div>
+        <div class="face back"><div class="who brush" id="who"></div><div class="exp" id="exp"></div><div class="mark brush">正</div></div>
+      </div>
+      <div class="opts" id="opts"></div>
+      <div class="msg brush" id="msg"></div>
+    </section>
+
+    <!-- 결과 화면 -->
+    <section id="result" class="hidden">
+      <h1 class="brush" style="font-size:64px">결과</h1>
+      <div class="score brush" id="score">0</div>
+      <p class="sub" id="line"></p>
+      <div class="list" id="list"></div>
+      <button class="big red" id="againBtn">다시 하기</button>
+    </section>
+  </div>
+</div>
+
+<footer><a href="history-quiz-privacy.html">개인정보 처리방침</a></footer>
+<div class="dancheong bot"></div>
+
+<script>
+// ===== 문제 (프롬프트의 5문제 그대로) =====
+const QUIZ = [
+  { q: "훈민정음을 만든 조선의 왕은?", hints: ["조선의 제4대 왕이에요.", "집현전을 두어 학자들을 키웠어요.", "백성을 위해 새 글자를 만들었어요."],
+    options: ["태조", "세종", "영조", "정조"], answer: "세종", exp: "1443년 훈민정음을 만들어 1446년 반포했어요." },
+  { q: "명량 해전에서 배 13척으로 이긴 장군은?", hints: ["임진왜란 때 활약한 조선의 장군이에요.", "거북선으로 유명해요.", "울돌목의 거센 물살을 이용했어요."],
+    options: ["강감찬", "을지문덕", "이순신", "권율"], answer: "이순신", exp: "1597년 명량에서 13척으로 왜군 130여 척을 물리쳤어요." },
+  { q: "거중기를 고안해 수원 화성 축조를 도운 실학자는?", hints: ["정조가 아낀 학자예요.", "강진에서 오랜 유배 생활을 했어요.", "『목민심서』를 썼어요."],
+    options: ["박지원", "정약용", "박제가", "유형원"], answer: "정약용", exp: "거중기로 무거운 돌을 쉽게 들어 화성 공사 기간을 크게 줄였어요." },
+  { q: "1909년 하얼빈에서 이토 히로부미를 처단한 독립운동가는?", hints: ["손가락을 끊어 맹세한 단지 동맹을 맺었어요.", "옥중에서 『동양평화론』을 썼어요.", "1910년 뤼순 감옥에서 순국했어요."],
+    options: ["안중근", "윤봉길", "김구", "안창호"], answer: "안중근", exp: "하얼빈역에서 이토 히로부미를 처단하고 동양 평화를 외쳤어요." },
+  { q: "3·1 운동에 앞장서고 옥중에서 순국한 이화학당 학생은?", hints: ["충청남도 천안 출신이에요.", "아우내 장터 만세 운동을 이끌었어요.", "서대문 형무소에서 순국했어요."],
+    options: ["김마리아", "유관순", "나혜석", "권기옥"], answer: "유관순", exp: "아우내 장터에서 만세 운동을 이끌고 1920년 옥중에서 순국했어요." },
+];
+const LIMIT = 20;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let order, idx, score, log, left, timer, locked;
+
+function show(id) { ["start", "play", "result"].forEach(s => $(s).classList.toggle("hidden", s !== id)); }
+
+// ===== 소리 (웹 오디오, 외부 파일 없음) =====
+let ac;
+function tone(f, t, d, type = "triangle", v = .15) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime + t);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + t + d);
+    o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + d + .02);
+  } catch (e) {}
+}
+const sfx = { ok: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .16)), no: () => { tone(220, 0, .2, "sawtooth", .1); tone(165, .18, .3, "sawtooth", .1); } };
+
+function start() {
+  const nick = $("nick").value.trim();
+  if (!nick) { $("warn").textContent = "닉네임을 적어 주세요."; shake(); return; }
+  $("warn").textContent = "";
+  order = QUIZ.slice(); idx = 0; score = 0; log = [];
+  show("play"); next();
+}
+function next() {
+  locked = false;
+  const it = order[idx];
+  $("flip").classList.remove("on");
+  $("num").textContent = `${idx + 1} / ${order.length}`;
+  $("pts").textContent = `${score}점`;
+  $("q").textContent = it.q;
+  $("hints").innerHTML = it.hints.map(h => `<li>${h}</li>`).join("");
+  $("who").textContent = it.answer; $("exp").textContent = it.exp;
+  $("msg").textContent = ""; $("msg").className = "msg brush";
+  $("opts").innerHTML = "";
+  shuffle(it.options).forEach(t => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.innerHTML = `<span>${t}</span>`; b.onclick = () => choose(b, t);
+    $("opts").appendChild(b);
+  });
+  left = LIMIT; tick();
+  clearInterval(timer);
+  timer = setInterval(() => { left -= .1; tick(); if (left <= 0) choose(null, null); }, 100);
+}
+function tick() {
+  const p = Math.max(0, left / LIMIT);
+  $("fill").style.width = p * 100 + "%";
+  $("fill").style.background = p > .5 ? "var(--cheong)" : p > .25 ? "var(--gold)" : "var(--ju)";
+  $("sec").textContent = Math.ceil(Math.max(0, left));
+}
+function choose(btn, t) {
+  if (locked) return; locked = true; clearInterval(timer);
+  const it = order[idx], ok = t === it.answer;
+  [...$("opts").children].forEach(b => {
+    b.classList.add("dim");
+    if (b.textContent === it.answer) b.classList.add("right");
+  });
+  if (btn && !ok) btn.classList.add("wrong");
+  if (ok) {
+    const gain = 100 + Math.round(left * 5);
+    score += gain; sfx.ok(); coins();
+    $("msg").textContent = `정답! +${gain}점`; $("msg").className = "msg brush ok";
+  } else {
+    sfx.no(); shake();
+    $("msg").textContent = t === null ? `시간 끝! 정답은 ${it.answer}` : `아쉬워요! 정답은 ${it.answer}`;
+    $("msg").className = "msg brush no";
+  }
+  $("flip").classList.add("on");
+  $("pts").textContent = `${score}점`;
+  log.push({ ...it, ok });
+  setTimeout(() => { idx++; idx < order.length ? next() : finish(); }, 3200);
+}
+function finish() {
+  show("result");
+  const right = log.filter(l => l.ok).length;
+  $("score").textContent = score + "점";
+  $("line").textContent = `${order.length}문제 중 ${right}문제 정답 · ${$("nick").value.trim()}`;
+  $("list").innerHTML = log.map(l => `<div><b class="${l.ok ? "o" : "x"}">${l.ok ? "○" : "✕"} ${l.answer}</b><span>${l.exp}</span></div>`).join("");
+  if (right === order.length) coins(40);
+}
+function shake() { const c = $("card"); c.classList.remove("shake"); void c.offsetWidth; c.classList.add("shake"); }
+function coins(n = 22) {
+  for (let i = 0; i < n; i++) {
+    const c = document.createElement("div");
+    c.className = "coin";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
+    c.style.animation = `fall ${1.4 + Math.random() * 1.2}s ${Math.random() * .5}s ease-in forwards`;
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3500);
+  }
+}
+
+// 3D 틸트: 카드가 마우스를 따라 살짝 기울어요
+const card = $("card");
+addEventListener("mousemove", e => {
+  const r = card.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  card.style.transform = `rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+});
+addEventListener("mouseleave", () => card.style.transform = "");
+
+$("startBtn").onclick = start;
+$("nick").onkeydown = e => { if (e.key === "Enter") start(); };
+$("againBtn").onclick = () => show("start");
+</script>
+</body>
+</html>
