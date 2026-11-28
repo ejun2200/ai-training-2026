@@ -64,11 +64,18 @@ h2.t{font-size:62px;color:var(--title);letter-spacing:-.5px}
 .row{display:flex;gap:22px}
 .grid{display:grid;gap:20px}
 .small{font-size:17px;color:var(--sub)}
-.foot{position:absolute;left:88px;right:88px;bottom:40px;font-size:18px;color:var(--sub);text-align:center}
+.foot{position:absolute;left:290px;right:290px;bottom:40px;font-size:18px;color:var(--sub);text-align:center}
 
 /* ---------- chrome ---------- */
 #bar{position:fixed;left:0;bottom:0;height:5px;background:var(--y);transition:width .4s ease;z-index:5}
 #hud{position:fixed;right:16px;bottom:12px;color:#cfe1cf;font:600 13px var(--pre);opacity:.55;z-index:5;user-select:none}
+#padbadge{position:fixed;left:14px;bottom:12px;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:rgba(255,255,255,.88);border:1.5px solid var(--title);color:var(--title);font:700 15px var(--pre);text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.12);transition:opacity .3s}
+#padbadge i{font-style:normal;background:var(--title);color:#fff;border-radius:999px;padding:2px 9px;font-size:12px}
+#padbadge b{color:var(--o)}
+#padbadge.hide{opacity:0;pointer-events:none}
+#navbtn{position:fixed;right:70px;bottom:6px;z-index:6;display:flex;gap:6px;opacity:.35;transition:opacity .2s}
+#navbtn:hover{opacity:.9}
+#navbtn button{width:34px;height:30px;border:0;border-radius:8px;background:rgba(255,255,255,.85);color:var(--title);font:800 16px var(--pre);cursor:pointer}
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:34vh;overflow:auto;background:rgba(20,30,24,.94);color:#e8f0e6;font:16px/1.6 var(--pre);padding:16px 22px 22px;display:none;z-index:6}
 #notes.show{display:block}
 #help{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:7}
@@ -114,6 +121,16 @@ mark.x{background:none;color:var(--o);font-weight:800}
 .eng small.heard{color:var(--sub);background:#EEF0EC}.eng small.idea2{color:#9A7414;background:var(--py)}
 .engbar{margin-top:20px;background:#fff;border:2px solid var(--title);border-radius:999px;padding:12px 26px;font-size:20px;text-align:center}
 .engbar b{color:var(--title)}
+.why{margin-top:22px;display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#fff;border:2px solid var(--title);border-radius:22px;padding:16px 22px}
+.why .no{font-size:19px;font-weight:700;color:var(--sub);text-decoration:line-through;text-decoration-color:rgba(214,98,57,.7);text-decoration-thickness:2px}
+.why .arrow{font-size:24px;color:var(--title)}
+.why .yes{font:400 30px/1.3 var(--jua);color:var(--title)}
+.whyrow .card{flex:1;height:250px;display:flex;flex-direction:column;gap:10px;padding:18px 20px}
+.whyrow h3{font-size:26px}
+.whyrow .who{font-size:18px;line-height:1.5;color:var(--ink,#333)}
+.whyrow .cmp{margin-top:auto;border-radius:14px;padding:10px 14px;font-size:16.5px;line-height:1.5;background:var(--py)}
+.whyrow .o .cmp{background:var(--po)}.whyrow .bl .cmp{background:var(--pb)}
+.whyrow .cmp b{font-size:19px;color:var(--title)}
 .col4 h3{font-size:34px;margin-top:10px}.col4 i{width:46px;height:5px;border-radius:3px;background:var(--y)}
 .col4 span,.col2 span{display:block;width:88%;background:var(--py);border-radius:14px;padding:12px 6px;font-size:21px;font-weight:600}
 .col2{flex:1;height:420px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
@@ -123,7 +140,7 @@ mark.x{background:none;color:var(--o);font-weight:800}
 .frame iframe{width:100%;height:100%;border:0}
 .arrow{color:var(--g)}
 .chip{display:inline-block;background:#fff;border:2px solid var(--line);border-radius:999px;padding:8px 18px;font-size:18px;font-weight:600}
-.src{position:absolute;left:88px;right:88px;bottom:28px;font-size:15px;color:var(--sub)}
+.src{position:absolute;left:300px;right:88px;bottom:28px;font-size:15px;color:var(--sub)}
 .dtab{display:grid;grid-template-columns:150px 1fr 1fr;gap:10px;margin-top:18px}
 .dtab .h{background:var(--title);color:#fff;border-radius:14px;padding:10px;text-align:center;font-weight:700;font-size:19px;display:flex;align-items:center;justify-content:center}
 .dtab .h.v{background:#6E8C6A}
@@ -436,7 +453,7 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
         <span class="pill a" style="--d:.2s">교과 게임</span>
         <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px;gap:16px">
           <a class="card g f chipcard linkchip" href="examples/escape-room.html" target="_blank" rel="noopener">방탈출 게임 ↗<small>조선의 서재를 탈출하라!</small></a><div class="card g f chipcard">역사 문명 게임</div>
-          <div class="card g f chipcard">마인크래프트 수학</div><div class="card g f chipcard">형성평가 퀴즈</div>
+          <a class="card g f chipcard linkchip" href="examples/sentence-bridge.html" target="_blank" rel="noopener">문장 블록 다리 ↗<small>영어 · 문장 성분 덩어리로 다리 놓기</small></a><div class="card g f chipcard">형성평가 퀴즈</div>
         </div>
       </div>
       <div style="flex:1">
@@ -500,6 +517,29 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
     <div class="f engbar">모둠 수행평가 <b>'한국 문화 소개하기'</b> &nbsp;주제 정하기 <span class="arrow">→</span> AI와 대본 쓰기 <span class="arrow">→</span> <span class="hl">프롬프터로 연습</span> <span class="arrow">→</span> <span class="hl">채점표로 평가</span></div>
   </div>
   <div class="notes">영어과 모임에서 들은 단어장·복권 사례 + 한국 문화 소개 수행평가에 붙일 만한 앱 2개. 녹음은 브라우저 안에서만 듣고 저장·전송하지 않게 만들면 개인정보 걱정이 없어요. 시간 없으면 넘겨요.</div>
+</section>
+
+<!-- 20++ why -->
+<section class="slide" data-title="웹앱 수업, 왜 할까?">
+  <div class="pad" style="padding-top:44px">
+    <div class="row a" style="align-items:center;justify-content:space-between">
+      <h2 class="t" style="font-size:50px">웹앱 수업, 왜 할까?</h2>
+      <span class="pill ghost">보너스 · 넘겨도 돼요</span>
+    </div>
+    <div class="why a" style="--d:.25s">
+      <span class="no">✕ 신기한 실험, 놀이로 끝나는 수업</span>
+      <span class="no">✕ AI가 수업을 대신하는 것</span>
+      <span class="arrow">→</span>
+      <span class="yes">AI 시대, 학생의 <span class="hl">교과 역량</span>을 더 효율적으로 키우는 도구</span>
+    </div>
+    <div class="row f" style="margin-top:22px;align-items:center;gap:14px"><span class="pill o">영어과의 고민</span><b style="font-size:24px">한 교실 안의 큰 수준 차, 모두를 어떻게 끌어올릴까?</b></div>
+    <div class="row whyrow" style="margin-top:16px;gap:18px">
+      <div class="card y f"><h3>발표 대본 프롬프터</h3><p class="who">기초 학습자도 대본을 따라 읽고<br>원어민 발음과 내 녹음을 비교</p><div class="cmp"><b>말하기 자신감 · 유창성</b><br>포기하지 않고 발표에 참여</div></div>
+      <div class="card o f"><h3>영어 단어장 · 형성평가</h3><p class="who">중학교 수준 어휘를<br>스스로 반복하고 바로 점검</p><div class="cmp"><b>기초 어휘 · 자기주도 학습</b><br>모르는 것을 스스로 찾아 채우기</div></div>
+      <div class="card bl f"><h3>모둠 발표 채점표</h3><p class="who">평가 기준을 미리 공유하고<br>발표 직후 점수 · 피드백 제공</p><div class="cmp"><b>협력 · 자기 성찰</b><br>기준을 알고 준비, 피드백으로 개선</div></div>
+    </div>
+  </div>
+  <div class="notes">실험·놀이가 목적이 아니고, AI가 수업을 대신하는 것도 아니에요. 수준 차가 큰 교실에서 교사 한 명이 다 챙기기 어려운 부분(반복, 즉시 피드백, 개별 연습)을 웹앱이 맡고, 교사는 학생의 역량을 키우는 데 집중해요. 시간 없으면 넘겨요.</div>
 </section>
 
 <!-- 21 walden gallery -->
@@ -1191,10 +1231,12 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
 
 <div id="bar"></div>
 <div id="hud"></div>
+<a id="padbadge" href="https://bit.ly/4fWcW6L" target="_blank" rel="noopener" title="오늘의 패들릿"><i>패들릿</i>bit.ly/<b>4fWcW6L</b></a>
+<div id="navbtn"><button id="pv" title="이전 (←)">‹</button><button id="nx" title="다음 (→)">›</button></div>
 <div id="notes"></div>
 <div id="help"><div>
   <b>→ / 스페이스</b>다음 장 (장 안의 효과는 자동으로 나와요)<br>
-  <b>←</b>이전<br>
+  <b>← / 오른쪽 클릭</b>이전<br>
   <b>F</b>전체 화면<br>
   <b>N</b>발표자 메모 보기<br>
   <b>Home / End</b>처음 / 마지막<br>
@@ -1235,13 +1277,17 @@ small.mine{margin-top:auto;font-size:14px;color:var(--sub)}
     const nt = s.querySelector('.notes');
     notes.innerHTML = `<b>${n + 1}. ${s.dataset.title || ''}</b><br>` + (nt ? nt.innerHTML : '(메모 없음)');
     if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', '#' + (n + 1));
+    document.getElementById('padbadge').classList.toggle('hide', n === 0 || !!s.querySelector('.shortlink'));
   }
+  document.getElementById('pv').onclick = () => prev();
+  document.getElementById('nx').onclick = () => next();
+  deck.addEventListener('contextmenu', e => { e.preventDefault(); prev(); });
   function next() { if (i < slides.length - 1) show(i + 1); }
   function prev() { if (i > 0) show(i - 1, true); }
 
   addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); next(); }
-    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') { e.preventDefault(); prev(); }
     else if (e.key === 'Home') show(0);
     else if (e.key === 'End') show(slides.length - 1);
     else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
