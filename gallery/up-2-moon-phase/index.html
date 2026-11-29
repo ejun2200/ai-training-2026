@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달은 왜 모양이 바뀔까? · 2차</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root { --moon: #ffe27a; --ink: #eef1ff; --sub: #a9b2d8; --panel: rgba(255,255,255,.06); --accent: #ffcf4a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 16px; color: var(--ink); font-family: "Gowun Dodum", "Malgun Gothic", sans-serif;
+    background:
+      radial-gradient(1.5px 1.5px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 30% 70%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 55% 15%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 80% 40%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 85%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 90%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 70% 60%, #cfd8ff 50%, transparent 51%), radial-gradient(circle at 50% 120%, #1b2350, #090b1c 70%);
+    background-attachment: fixed;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; text-align: center; position: relative; }
+  .sound { position: absolute; top: 4px; right: 0; border: 0; border-radius: 999px; padding: 8px 14px; background: rgba(255,255,255,.14); color: var(--ink); font-family: "Jua", sans-serif; font-size: 15px; cursor: pointer; }
+  h1 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 34px; margin: 46px 0 4px; }
+  .sub { color: var(--sub); margin: 0 0 16px; font-size: 17px; }
+  .panels { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .panels { grid-template-columns: 1fr 1fr; } }
+  .panel { background: var(--panel); border-radius: 22px; padding: 14px; }
+  .panel h2 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 20px; margin: 4px 0 6px; color: var(--sub); }
+  svg { width: 100%; height: auto; display: block; }
+  .phase { font-family: "Jua", sans-serif; font-size: 40px; color: var(--accent); margin: 6px 0 0; min-height: 52px; }
+  .day { font-family: "Jua", sans-serif; font-size: 20px; color: var(--sub); }
+  .controls { margin: 18px 0 8px; display: flex; gap: 12px; align-items: center; justify-content: center; flex-wrap: wrap; }
+  input[type=range] { width: min(520px, 90vw); accent-color: var(--accent); height: 30px; }
+  .btn { font-family: "Jua", sans-serif; font-size: 20px; border: 0; border-radius: 14px; padding: 12px 26px; cursor: pointer; color: #1b1f3a; background: var(--accent); box-shadow: 0 4px 0 #b88d1c; }
+  .btn.alt { background: #8fb2ff; box-shadow: 0 4px 0 #5a77c0; }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .quiz { margin-top: 14px; }
+  .qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 420px; margin: 10px auto 0; }
+  .qopt { font-family: "Jua", sans-serif; font-size: 20px; padding: 14px 6px; border-radius: 14px; border: 2px solid #8fb2ff; background: rgba(143,178,255,.12); color: var(--ink); cursor: pointer; }
+  .qmsg { font-family: "Jua", sans-serif; font-size: 22px; min-height: 32px; margin-top: 12px; }
+  .hidden { display: none !important; }
+  /* ===== 2차: 더 예쁘게 + 기록 ===== */
+  .phase.pop { animation: pop .45s; }
+  @keyframes pop { 50% { transform: scale(1.18); } }
+  .gate { max-width: 460px; margin: 30px auto; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 24px; padding: 26px 20px; }
+  .gate p { color: var(--sub); font-size: 17px; margin: 0 0 14px; }
+  .who { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+  .who input { font-family: "Jua", sans-serif; font-size: 20px; padding: 12px 14px; border-radius: 14px; border: 2px solid #5f6aa8; background: rgba(0,0,0,.25); color: var(--ink); width: 150px; text-align: center; }
+  .warn { min-height: 26px; font-family: "Jua", sans-serif; color: #ff9b8a; }
+  .me { position: absolute; top: 4px; left: 0; font-family: "Jua", sans-serif; font-size: 15px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.1); color: var(--sub); }
+  .journal { margin-top: 22px; background: var(--panel); border-radius: 22px; padding: 16px 14px 18px; }
+  .journal h2 { font-family: "Jua", sans-serif; font-weight: 400; font-size: 24px; margin: 0 0 4px; }
+  .journal .hint { color: var(--sub); font-size: 15px; margin: 0 0 12px; }
+  .jrow { display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap; }
+  .jrow input[type=date] { font-family: "Jua", sans-serif; font-size: 18px; padding: 10px 12px; border-radius: 12px; border: 2px solid #5f6aa8; background: rgba(0,0,0,.25); color: var(--ink); color-scheme: dark; }
+  .pick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 560px; margin: 12px auto; }
+  @media (max-width: 520px) { .pick { grid-template-columns: repeat(3, 1fr); } }
+  .pk { border: 2px solid transparent; background: rgba(255,255,255,.06); border-radius: 14px; padding: 6px 2px 8px; cursor: pointer; color: var(--ink); font-family: "Jua", sans-serif; font-size: 15px; }
+  .pk svg { width: 54px; margin: 0 auto 2px; }
+  .pk.on { border-color: var(--accent); background: rgba(255,207,74,.15); }
+  .jlist { list-style: none; padding: 0; margin: 12px auto 0; max-width: 520px; text-align: left; }
+  .jlist li { background: rgba(255,255,255,.07); border-radius: 12px; padding: 9px 14px; margin: 6px 0; font-size: 16px; animation: slide .35s; }
+  .jlist li b { font-family: "Jua", sans-serif; font-weight: 400; color: var(--accent); }
+  .jlist .ok { color: #8be0a4; } .jlist .no { color: #ffb38a; }
+  @keyframes slide { from { opacity: 0; transform: translateY(-8px); } }
+  .btn.green { background: #7fd39a; box-shadow: 0 4px 0 #4b9a64; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .qsub { font-family: "Jua", sans-serif; color: #8be0a4; min-height: 26px; margin-top: 8px; }
+  /* 교사용 탭 */
+  .tlink { position: fixed; left: 50%; bottom: 8px; transform: translateX(-50%); border: 0; background: transparent; color: #7f88b8; font-size: 13px; cursor: pointer; opacity: .8; font-family: "Gowun Dodum", sans-serif; }
+  .tlink:hover { opacity: 1; text-decoration: underline; }
+  .tmodal { position: fixed; inset: 0; background: rgba(5,6,15,.7); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .tbox { background: #fff; color: #222; border-radius: 18px; padding: 20px; width: 100%; max-width: 780px; max-height: 85vh; overflow: auto; text-align: left; font-family: "Gowun Dodum", sans-serif; }
+  .tbox h2 { font-family: "Jua", sans-serif; font-weight: 400; margin: 0 0 10px; font-size: 24px; color: #1b1f3a; }
+  .tbox h3 { font-family: "Jua", sans-serif; font-weight: 400; margin: 16px 0 6px; font-size: 19px; }
+  .tbox input { font-size: 18px; padding: 10px 12px; border: 2px solid #ccc; border-radius: 10px; width: 150px; }
+  .tbox button { font-family: "Jua", sans-serif; font-size: 16px; border: 0; border-radius: 10px; padding: 10px 14px; cursor: pointer; background: #1b2350; color: #fff; margin: 4px 4px 0 0; }
+  .tbox button.ghost { background: #eee; color: #333; }
+  .tbox table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 15px; }
+  .tbox th, .tbox td { border-bottom: 1px solid #eee; padding: 8px 6px; text-align: center; }
+  .tbox th { background: #eef1fb; font-family: "Jua", sans-serif; font-weight: 400; }
+  .tsum { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 8px; }
+  .tsum span { background: #eef1fb; border-radius: 999px; padding: 6px 12px; font-family: "Jua", sans-serif; }
+  .tnote { font-size: 13px; color: #888; margin-top: 10px; }
+  .terr { color: #d33; min-height: 20px; font-size: 14px; margin-top: 6px; }
+  .tmsg { color: #2e7d4f; min-height: 20px; font-size: 14px; margin-top: 6px; font-family: "Jua", sans-serif; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <button class="sound" id="soundBtn">🔊 소리 켜짐</button>
+  <span class="me hidden" id="me"></span>
+  <h1>달은 왜 모양이 바뀔까? 🌙</h1>
+  <p class="sub">날짜를 움직여 달의 위치와 모양을 함께 살펴봐요</p>
+
+  <div class="gate" id="gate">
+    <p>모둠 번호와 닉네임을 적고 시작해요.<br>오늘은 <b>관찰 일지</b>도 남겨 봐요!</p>
+    <div class="who"><input id="sid" placeholder="모둠 번호" inputmode="numeric" autocomplete="off"><input id="sname" placeholder="닉네임" autocomplete="off"></div>
+    <div class="warn" id="whoWarn"></div>
+    <button class="btn" id="startBtn">시작하기</button>
+  </div>
+
+  <div id="main" class="hidden">
+
+  <div class="panels">
+    <div class="panel">
+      <h2>우주에서 내려다본 모습</h2>
+      <svg viewBox="0 0 360 300" id="topView" aria-label="태양, 지구, 달의 위치">
+        <defs>
+          <radialGradient id="sunG"><stop offset="0" stop-color="#fff6c0"/><stop offset=".6" stop-color="#ffcc33"/><stop offset="1" stop-color="#ff9d00" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="-10" cy="150" r="70" fill="url(#sunG)"/>
+        <text x="16" y="38" fill="#ffd45e" font-size="16" font-family="Jua">태양 ☀️</text>
+        <g stroke="#ffd45e" stroke-opacity=".35" stroke-width="2">
+          <line x1="60" y1="70" x2="110" y2="70"/><line x1="60" y1="150" x2="110" y2="150"/><line x1="60" y1="230" x2="110" y2="230"/>
+        </g>
+        <circle cx="220" cy="150" r="95" fill="none" stroke="#5f6aa8" stroke-dasharray="4 6"/>
+        <circle cx="220" cy="150" r="24" fill="#3d7be0"/>
+        <path d="M220 126 A24 24 0 0 0 220 174 Z" fill="#7fb0ff"/>
+        <text x="220" y="196" fill="#cfe0ff" font-size="14" text-anchor="middle" font-family="Jua">지구</text>
+        <g id="moonTop"></g>
+      </svg>
+    </div>
+    <div class="panel">
+      <h2>지구에서 본 달</h2>
+      <svg viewBox="0 0 300 300" aria-label="지구에서 본 달 모양">
+        <circle cx="150" cy="150" r="110" fill="#2a2f4f"/>
+        <path id="lit" fill="var(--moon)"/>
+      </svg>
+      <div class="phase" id="phase"></div>
+      <div class="day" id="day"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="range" min="1" max="30" step="0.25" value="1" id="slider" aria-label="날짜">
+  </div>
+  <div class="controls">
+    <button class="btn" id="playBtn">▶ 재생</button>
+    <button class="btn alt" id="quizBtn">퀴즈 3문제</button>
+  </div>
+
+  <div class="quiz hidden" id="quiz">
+    <div class="day" id="qnum"></div>
+    <svg viewBox="0 0 300 300" style="width:180px;margin:6px auto"><circle cx="150" cy="150" r="110" fill="#2a2f4f"/><path id="qlit" fill="var(--moon)"/></svg>
+    <div class="qopts" id="qopts"></div>
+    <div class="qmsg" id="qmsg"></div>
+    <div class="qsub" id="qsub"></div>
+    <button class="btn green hidden" id="submitBtn">결과 제출하기</button>
+  </div>
+
+  <section class="journal">
+    <h2>📔 관찰 일지</h2>
+    <p class="hint">밤하늘에서 본 달을 기록해요. 그날 실제 달과 맞는지 알려 줄게요.</p>
+    <div class="jrow"><input type="date" id="jdate" aria-label="관찰한 날짜"></div>
+    <div class="pick" id="pick"></div>
+    <button class="btn alt" id="jsave">기록하기</button>
+    <ul class="jlist" id="jlist"></ul>
+  </section>
+  </div>
+</div>
+
+<button class="tlink" id="tLink">교사용</button>
+<div class="tmodal hidden" id="tModal"><div class="tbox" id="tBox"></div></div>
+
+<script>
+// ===== 위상 이름 (p = 달의 나이 / 29.5) =====
+const NAMED = [ ["삭", 0], ["초승달", 0.12], ["상현달", 0.25], ["보름달", 0.5], ["하현달", 0.75], ["그믐달", 0.88] ];
+
+// ===== 소리 (파일 없이 웹 오디오) =====
+let ctx = null, master = null, soundOn = true, started = false;
+function audio() { if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.6; master.connect(ctx.destination); } if (ctx.state === "suspended") ctx.resume(); return ctx; }
+function tone(f, start, dur, type = "sine", vol = 0.1) {
+  if (!soundOn) return; const c = audio(), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, c.currentTime + start);
+  g.gain.exponentialRampToValueAtTime(vol, c.currentTime + start + Math.min(0.05, dur / 3));
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + start + dur);
+  o.connect(g); g.connect(master); o.start(c.currentTime + start); o.stop(c.currentTime + start + dur + 0.02);
+}
+const sfx = {
+  twinkle() { tone(1568, 0, 0.25, "sine", 0.06); },
+  correct() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.08, 0.35, "sine", 0.15)); },
+  tok() { tone(1046, 0, 0.12, "triangle", 0.12); tone(1568, 0.08, 0.2, "sine", 0.1); },
+  wrong() { tone(220, 0, 0.3, "triangle", 0.12); tone(185, 0.18, 0.4, "triangle", 0.12); },
+};
+function wake() { if (!started) { started = true; audio(); } }   // 배경음 없이 효과음만
+const soundBtn = document.getElementById("soundBtn");
+soundBtn.onclick = () => { soundOn = !soundOn; soundBtn.textContent = soundOn ? "🔊 소리 켜짐" : "🔇 소리 꺼짐"; if (soundOn) audio(); };
+
+// ===== 교사용 탭 (비밀번호 → 결과 표·정답률, CSV 내려받기·불러오기) =====
+const Teacher = (() => {
+  const PASS = "1234"; let cfg;
+  const load = () => { try { return JSON.parse(localStorage.getItem(cfg.key)) || []; } catch (e) { return []; } };
+  const store = l => { try { localStorage.setItem(cfg.key, JSON.stringify(l)); return true; } catch (e) { return false; } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+  const short = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const cols = () => ["모둠", "닉네임", ...cfg.columns, "제출 시각"];
+  const keyOf = r => `${r.모둠}|${r.닉네임}|${r.time}`;
+  const box = () => document.getElementById("tBox"), $t = id => document.getElementById(id);
+  function parseCSV(text) {          // 따옴표로 감싼 칸, 칸 안의 쉼표·줄바꿈까지 처리
+    const rows = []; let row = [], cur = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cur); cur = ""; }
+      else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+      else cur += ch;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+  function importCSV(text) {         // 다른 기기에서 내려받은 CSV를 합치기 (같은 기록은 한 번만)
+    const rows = parseCSV(text.replace(/^﻿/, "")); if (rows.length < 2 || rows[0][0] !== "모둠") return -1;
+    const head = rows[0], list = load(), seen = new Set(list.map(keyOf)); let added = 0;
+    rows.slice(1).forEach(cells => {
+      if (!cells[0]) return; const r = {};
+      head.forEach((h, i) => { const v = (cells[i] ?? "").trim();
+        if (h === "제출 시각") r.time = new Date(v.replace(" ", "T")).getTime() || Date.now();
+        else r[h] = (h !== "모둠" && h !== "닉네임" && /^-?\d+(\.\d+)?$/.test(v)) ? +v : v; });
+      if (cfg.fromCSV) cfg.fromCSV(r);
+      if (!seen.has(keyOf(r))) { seen.add(keyOf(r)); list.push(r); added++; }
+    });
+    store(list); return added;
+  }
+  function close() { $t("tModal").classList.add("hidden"); }
+  function lock() {
+    box().innerHTML = `<h2>교사용</h2><p>비밀번호를 입력하세요.</p><input id="tPw" type="password" inputmode="numeric" autocomplete="off"> <button id="tGo">열기</button><button class="ghost" id="tX">닫기</button><div class="terr" id="tErr"></div>`;
+    const pw = $t("tPw"); pw.focus();
+    const go = () => pw.value === PASS ? table() : ($t("tErr").textContent = "비밀번호가 달라요.");
+    $t("tGo").onclick = go; pw.onkeydown = e => { if (e.key === "Enter") go(); }; $t("tX").onclick = close;
+  }
+  function table(msg = "") {
+    const list = load().sort((a, b) => String(a.모둠).localeCompare(String(b.모둠), "ko", { numeric: true }) || a.time - b.time);
+    const people = new Set(list.map(r => r.모둠 + "/" + r.닉네임)).size, sums = cfg.summary ? cfg.summary(list) : [];
+    box().innerHTML = `<h2>제출 결과</h2>
+      <div class="tsum"><span>제출 ${list.length}건</span><span>학생 ${people}명</span>${sums.map(s => `<span>${esc(s)}</span>`).join("")}</div>
+      <button id="tCsv">CSV 내려받기</button><button id="tIn">CSV 불러오기</button><input type="file" id="tFile" accept=".csv,text/csv" multiple hidden>
+      <button class="ghost" id="tDel">기록 모두 지우기</button><button class="ghost" id="tX">닫기</button>
+      <div class="tmsg" id="tMsg">${esc(msg)}</div>
+      ${list.length && cfg.extra ? cfg.extra(list) : ""}
+      ${list.length ? `<h3>학생별 기록</h3><table><tr>${cols().map(c => `<th>${c}</th>`).join("")}</tr>${list.map(r => `<tr>${cols().map(c => `<td>${esc(c === "제출 시각" ? short(r.time) : (r[c] ?? ""))}</td>`).join("")}</tr>`).join("")}</table>` : `<p>아직 제출한 학생이 없어요.</p>`}
+      <p class="tnote">구글 시트: ${typeof SHEET_URL !== "undefined" && SHEET_URL ? "연결됨 ✓ 제출하면 시트에 한 줄씩 쌓여요." : "아직 연결 전 (코드의 SHEET_URL에 웹 앱 주소를 넣으면 연결돼요)"}</p>
+      <p class="tnote">시트 연결 전이거나 인터넷이 끊겼다면, 기기마다 [CSV 내려받기] → 교사 기기에서 [CSV 불러오기]로 한 표에 합칠 수 있어요. 같은 기록은 한 번만 들어가요.</p>`;
+    $t("tX").onclick = close;
+    $t("tCsv").onclick = () => {
+      const q = v => `"${String(v).replace(/"/g, '""')}"`;
+      const lines = [cols().map(q).join(",")].concat(list.map(r => cols().map(c => q(c === "제출 시각" ? stamp(r.time) : (r[c] ?? ""))).join(",")));
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" }));
+      a.download = `${cfg.name}_결과_${stamp(Date.now()).slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $t("tIn").onclick = () => $t("tFile").click();
+    $t("tFile").onchange = async e => {
+      let added = 0, bad = 0;
+      for (const f of e.target.files) { const n = importCSV(await f.text()); if (n < 0) bad++; else added += n; }
+      table(`새 기록 ${added}건을 합쳤어요.` + (bad ? ` (형식이 다른 파일 ${bad}개는 건너뜀)` : ""));
+    };
+    let armed = false;
+    $t("tDel").onclick = () => { if (!armed) { armed = true; $t("tDel").textContent = "정말 지울까요? 한 번 더 누르기"; return; } store([]); table(); };
+  }
+  return {
+    init(c) { cfg = c; $t("tLink").onclick = () => { $t("tModal").classList.remove("hidden"); lock(); }; $t("tModal").onclick = e => { if (e.target.id === "tModal") close(); }; },
+    save(rec) { const l = load(); l.push({ ...rec, time: Date.now() }); return store(l); },
+    mine(id, name) { return load().filter(r => String(r.모둠) === String(id) && r.닉네임 === name).sort((a, b) => b.time - a.time); },
+    importCSV,
+  };
+})();
+
+// ===== 구글 시트 연결 (2차 기본 업그레이드) =====
+// 구글 시트 Apps Script를 '웹 앱'으로 배포한 주소를 넣으면, [제출]할 때 시트에 한 줄씩 쌓여요.
+const SHEET_URL = "";   // 예) "https://script.google.com/macros/s/……/exec"
+function sendToSheet(rec) {
+  if (!SHEET_URL) return Promise.resolve("none");
+  return fetch(SHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" },
+                            body: JSON.stringify({ 사이트: document.title, ...rec }) })
+    .then(() => "sent").catch(() => "fail");
+}
+function sheetMsg(s) {
+  return s === "sent" ? "제출했어요! 선생님 구글 시트에 저장됐어요."
+       : s === "fail" ? "인터넷 연결을 확인해 주세요. 이 기기에는 저장됐어요."
+       : "제출했어요! (구글 시트 주소를 넣기 전이라 이 기기에 저장했어요)";
+}
+
+// ===== 2차: 모둠·닉네임, 관찰 일지, 결과 제출 =====
+let student = null, journal = [], pickName = null;
+const SYN = 29.530588853, NEW0 = Date.UTC(2000, 0, 6, 18, 14);   // 기준 삭: 2000년 1월 6일
+function realP(dateStr) { const ms = new Date(dateStr + "T21:00:00+09:00").getTime(); return ((((ms - NEW0) / 86400000) % SYN) + SYN) % SYN / SYN; }
+function nearest(p) {   // 삭은 전후 하루 정도만 (그 밖은 가느다란 초승달·그믐달)
+  if (Math.min(p, 1 - p) < 0.035) return "삭";
+  let best = NAMED[1][0], bd = 9; for (const [n, v] of NAMED.slice(1)) { const d = Math.min(Math.abs(p - v), 1 - Math.abs(p - v)); if (d < bd) { bd = d; best = n; } } return best; }
+function startMain() {
+  const id = document.getElementById("sid").value.trim(), name = document.getElementById("sname").value.trim();
+  if (!id || !name) { document.getElementById("whoWarn").textContent = "모둠 번호와 닉네임을 적어 주세요."; return; }
+  student = { 모둠: id, 닉네임: name }; wake(); sfx.tok();
+  document.getElementById("gate").classList.add("hidden"); document.getElementById("main").classList.remove("hidden");
+  const me = document.getElementById("me"); me.textContent = `${id} ${name}`; me.classList.remove("hidden");
+}
+function setupJournal() {
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  document.getElementById("jdate").value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const pick = document.getElementById("pick");
+  NAMED.forEach(([n, p]) => {
+    const b = document.createElement("button"); b.className = "pk";
+    b.innerHTML = `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="110" fill="#2a2f4f"/><path d="${moonPath(p)}" fill="#ffe27a"/></svg>${n}`;
+    b.onclick = () => { pickName = n; [...pick.children].forEach(x => x.classList.toggle("on", x === b)); sfx.twinkle(); };
+    pick.appendChild(b);
+  });
+  document.getElementById("jsave").onclick = () => {
+    const date = document.getElementById("jdate").value;
+    if (!date || !pickName) { sfx.wrong(); alertLine("날짜와 달 모양을 골라 주세요."); return; }
+    const real = nearest(realP(date)), ok = real === pickName;
+    journal.unshift({ date, pick: pickName, real, ok });
+    ok ? sfx.correct() : sfx.tok();
+    drawJournal();
+  };
+  document.getElementById("startBtn").onclick = startMain;
+  document.getElementById("sname").onkeydown = e => { if (e.key === "Enter") startMain(); };
+  document.getElementById("submitBtn").onclick = () => {
+    const rec = { ...student, 퀴즈: `${qRight}/3`, 퀴즈점수: qRight, "관찰 일지": journal.length + "건", "일지 일치": journal.filter(j => j.ok).length + "/" + journal.length,
+                  "일지 내용": journal.map(j => `${j.date.slice(5)} ${j.pick}`).join(", ") || "없음" };
+    Teacher.save(rec);                                 // 이 기기에도 백업
+    const b = document.getElementById("submitBtn"); b.disabled = true; b.textContent = "보내는 중…"; sfx.correct();
+    sendToSheet(rec).then(s => { b.textContent = "제출 완료 ✓"; document.getElementById("qsub").textContent = sheetMsg(s) + " 관찰 일지도 함께 보냈어요."; });
+  };
+  Teacher.init({
+    key: "moon-phase-results", name: "달의위상", columns: ["퀴즈", "관찰 일지", "일지 일치", "일지 내용"],
+    summary: l => l.length ? [`퀴즈 평균 ${(l.reduce((s, r) => s + (+r.퀴즈점수 || 0), 0) / l.length).toFixed(1)}/3`] : [],
+    fromCSV: r => { r.퀴즈점수 = parseInt(r.퀴즈) || 0; },
+  });
+}
+function alertLine(msg) { const l = document.getElementById("jlist"); const li = document.createElement("li"); li.className = "no"; li.textContent = msg; l.prepend(li); setTimeout(() => li.remove(), 1800); }
+function drawJournal() {
+  document.getElementById("jlist").innerHTML = journal.map(j => `<li><b>${+j.date.slice(5, 7)}월 ${+j.date.slice(8)}일</b> · 내가 본 달: ${j.pick} → ` +
+    (j.ok ? `<span class="ok">실제 달과 같아요! ✨</span>` : `<span class="no">그날 실제 달은 ${j.real} 무렵이에요</span>`) + `</li>`).join("");
+}
+function quizDone() { if (!student) return; const b = document.getElementById("submitBtn"); b.disabled = false; b.textContent = "결과 제출하기"; b.classList.remove("hidden"); }
+
+// ===== 그리기 =====
+const $ = id => document.getElementById(id);
+const CX = 220, CY = 150, OR = 95;
+function moonPath(p, cx = 150, cy = 150, r = 110) {
+  const c = Math.cos(2 * Math.PI * p), rx = Math.abs(c) * r, waxing = p < 0.5;
+  const limb = waxing ? 1 : 0;
+  const term = c > 0 ? (waxing ? 0 : 1) : (waxing ? 1 : 0);
+  if (Math.abs(p) < 0.004 || Math.abs(p - 1) < 0.004) return "";
+  return `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${limb} ${cx} ${cy + r} A ${rx} ${r} 0 0 ${term} ${cx} ${cy - r} Z`;
+}
+function phaseName(p) {
+  let best = null, bd = 9;
+  for (const [n, v] of NAMED) { const d = Math.min(Math.abs(p - v), 1 - Math.abs(p - v)); if (d < bd) { bd = d; best = n; } }
+  if (bd <= 0.045) return best;
+  const order = NAMED.concat([["삭", 1]]);
+  for (let i = 0; i < order.length - 1; i++) if (p > order[i][1] && p < order[i + 1][1]) return `${order[i][0]} → ${order[i + 1][0]}`;
+  return best;
+}
+let lastName = "";
+function draw(day) {
+  const p = ((day - 1) / 29.5) % 1;
+  const th = Math.PI + p * 2 * Math.PI;              // 태양은 왼쪽, 위에서 볼 때 시계 반대 방향으로 공전
+  const mx = CX + OR * Math.cos(th), my = CY - OR * Math.sin(th);
+  $("moonTop").innerHTML =
+    `<circle cx="${mx}" cy="${my}" r="14" fill="#5a5f7d"/>` +
+    `<path d="M ${mx} ${my - 14} A 14 14 0 0 0 ${mx} ${my + 14} Z" fill="var(--moon)"/>` +
+    `<text x="${mx}" y="${my - 20}" fill="#ffe9a8" font-size="13" text-anchor="middle" font-family="Jua">달</text>`;
+  $("lit").setAttribute("d", moonPath(p));
+  const name = phaseName(p);
+  if ($("phase").textContent !== name) { $("phase").textContent = name; $("phase").classList.remove("pop"); void $("phase").offsetWidth; $("phase").classList.add("pop"); }
+  $("day").textContent = `음력 ${Math.round(day)}일 무렵`;
+  if (name !== lastName && !name.includes("→")) sfx.twinkle();
+  lastName = name;
+}
+const slider = $("slider");
+slider.oninput = () => { wake(); draw(+slider.value); };
+
+let playTimer = null;
+$("playBtn").onclick = () => {
+  wake();
+  if (playTimer) { clearInterval(playTimer); playTimer = null; $("playBtn").textContent = "▶ 재생"; return; }
+  $("playBtn").textContent = "⏸ 멈춤";
+  playTimer = setInterval(() => {
+    let v = +slider.value + 0.25; if (v > 30) v = 1; slider.value = v; draw(v);
+  }, 90);
+};
+
+// ===== 퀴즈 =====
+let qList = [], qi = 0, qRight = 0, qLock = false;
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+$("quizBtn").onclick = () => {
+  wake(); if (playTimer) $("playBtn").click();
+  qList = shuffle(NAMED.filter(n => n[0] !== "삭")).slice(0, 3); qi = 0; qRight = 0; $("submitBtn").classList.add("hidden"); $("qsub").textContent = "";
+  $("quiz").classList.remove("hidden"); ask(); $("quiz").scrollIntoView({ behavior: "smooth" });
+};
+function ask() {
+  qLock = false; const [name, p] = qList[qi];
+  $("qnum").textContent = `퀴즈 ${qi + 1} / 3 · 이 달의 이름은?`;
+  $("qlit").setAttribute("d", moonPath(p));
+  $("qmsg").textContent = "";
+  const others = shuffle(NAMED.map(n => n[0]).filter(n => n !== name && n !== "삭")).slice(0, 3);
+  const box = $("qopts"); box.innerHTML = "";
+  shuffle([name, ...others]).forEach(t => { const b = document.createElement("button"); b.className = "qopt"; b.textContent = t; b.onclick = () => answer(t); box.appendChild(b); });
+}
+function answer(t) {
+  if (qLock) return; qLock = true; const name = qList[qi][0];
+  if (t === name) { qRight++; sfx.correct(); $("qmsg").textContent = "정답! ✨"; }
+  else { sfx.wrong(); $("qmsg").textContent = `아쉬워요! 정답은 ${name}`; }
+  setTimeout(() => {
+    qi++; if (qi < 3) ask();
+    else { $("qopts").innerHTML = ""; $("qnum").textContent = "퀴즈 끝!"; $("qmsg").textContent = `3문제 중 ${qRight}문제 정답`; quizDone(); }
+  }, 1300);
+}
+draw(1); setupJournal();
+</script>
+</body>
+</html>
